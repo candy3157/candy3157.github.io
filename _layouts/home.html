@@ -1,0 +1,38 @@
+---
+layout: default
+---
+{% comment %}Kiko-plus style index. Chirpy supplies the sidebar and search.{% endcomment %}
+{% assign visible_posts = site.posts | where_exp: 'post', 'post.hidden != true' %}
+{% assign pinned_posts = visible_posts | where_exp: 'post', 'post.pin == true' %}
+{% assign normal_posts = visible_posts | where_exp: 'post', 'post.pin != true' %}
+{% assign ordered_posts = pinned_posts | concat: normal_posts %}
+{% assign start_at = paginator.page | minus: 1 | times: paginator.per_page %}
+
+<section class="kiko-list" aria-label="글 목록">
+  <h1 class="visually-hidden">{{ site.title | escape }}</h1>
+  {% for post in ordered_posts offset: start_at limit: paginator.per_page %}
+    <article>
+      <a href="{{ post.url | relative_url }}">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%d %b %Y' }}</time>
+        {% if post.pin %}<small>고정</small>{% endif %}
+        <h2>{{ post.title | escape_once }}</h2>
+        {% if post.description and post.description != empty %}
+          <p>{{ post.description | strip_html | escape_once }}</p>
+        {% endif %}
+      </a>
+    </article>
+  {% else %}
+    <p>아직 작성한 글이 없습니다.</p>
+  {% endfor %}
+</section>
+
+{% if paginator.total_pages > 1 %}
+  <nav class="kiko-pages" aria-label="페이지 이동">
+    {% if paginator.previous_page %}
+      <a rel="prev" href="{{ paginator.previous_page_path | relative_url }}">← 이전</a>
+    {% endif %}
+    {% if paginator.next_page %}
+      <a rel="next" href="{{ paginator.next_page_path | relative_url }}">다음 →</a>
+    {% endif %}
+  </nav>
+{% endif %}
