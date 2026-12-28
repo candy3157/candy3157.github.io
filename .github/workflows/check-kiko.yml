@@ -93,9 +93,15 @@ jobs:
             total += links.length
           end
           sample = Nokogiri::HTML5(File.read('_site/firmware.html'))
-          labels = sample.css('.post-outline a').map(&:text)
+          abort 'Unexpected outline title' if sample.at_css('.post-outline strong')
+          labels = sample.css('.post-outline .outline-section').map(&:text)
+          children = sample.css('.post-outline .outline-subsection')
+          abort 'Missing subsections' unless children.size == 19
+          expected = sample.css('.post h2[id], .post h3[id]').map { |node| '#' + node['id'] }
+          actual = sample.css('.post-outline a').map { |link| link['href'] }
+          abort 'Incorrect order or depth' unless expected == actual
           abort 'Incorrect firmware outline' unless labels.length == 11 && labels.each_with_index.all? { |s,i| s.start_with?("#{i+1}.") }
-          puts "Verified #{total} links and all 11 firmware sections"
+          puts "Verified #{total} links including 11 firmware sections and 19 subsections"
           RUBY
       - name: Check internal links
         run: bundle exec htmlproofer _site --disable-external

@@ -9,9 +9,13 @@ module PostSections
       node["id"].empty? || node.text.strip.empty? ||
         node.ancestors.any? { |el| %w[blockquote pre aside nav details].include?(el.name) }
     end
-    level = headings.map(&:name).min
-    headings.select { |node| node.name == level }.map do |node|
-      { "id" => node["id"], "label" => node.text.strip.gsub(/\s+/, " ") }
+    # Use the first two ranks present, even if the article starts at h2.
+    levels = headings.map(&:name).uniq.sort.first(2)
+    headings.filter_map do |node|
+      next unless levels.include?(node.name)
+
+      { "id" => node["id"], "label" => node.text.strip.gsub(/\s+/, " "),
+        "child" => node.name != levels.first }
     end
   end
 end

@@ -5,7 +5,6 @@
   background: white;
   font-size: 15px;
   color: #595959;
-  strong { display: none; }
   button {
     display: none;
     width: 100%;
@@ -28,7 +27,13 @@
     position: relative;
     padding: 5px 12px 5px 20px;
     line-height: 1.55;
-    color: #717171;
+    color: #595959;
+    &.outline-subsection {
+      padding: 3px 12px 3px 37px;
+      font-size: 14px;
+      &:not([aria-current]):not(:hover):not(:focus-visible) { color: #727272; }
+    }
+    &.outline-subsection + .outline-section { margin-top: 5px; }
     &:hover, &:focus-visible, &[aria-current] {
       color: #3056a0;
       text-decoration: none;
@@ -73,11 +78,10 @@
     grid-area: 1 / 2;
     top: 2rem;
     min-width: 0;
-    strong { display: block; margin: 0 0 .6rem 17px; font-size: 17px; }
     &.ready button { display: none; }
     &.ready button[aria-expanded="false"] + #outline-links { display: block; }
     a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
-  #outline-links { max-height: calc(100vh - 7rem); }
+  #outline-links { max-height: calc(100vh - 4rem); }
   .post-outline ~ .post :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 32px; }
 }

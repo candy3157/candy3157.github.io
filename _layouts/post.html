@@ -3,12 +3,11 @@ layout: default
 ---
 {% assign sections = content | post_sections %}
 {% if sections.size > 0 and page.toc != false %}
-  <nav class="post-outline" aria-label="바로가기">
-    <strong>바로가기</strong>
-    <button type="button" aria-expanded="true" aria-controls="outline-links">바로가기</button>
+  <nav class="post-outline" aria-label="본문 목차">
+    <button type="button" aria-expanded="true" aria-controls="outline-links">목차</button>
     <div id="outline-links">
       {% for section in sections %}
-        <a href="#{{ section.id | escape }}" title="{{ section.label | escape }}">{{ section.label | escape }}</a>
+        <a class="{% if section.child %}outline-subsection{% else %}outline-section{% endif %}" href="#{{ section.id | escape }}" title="{{ section.label | escape }}">{{ section.label | escape }}</a>
       {% endfor %}
     </div>
   </nav>
