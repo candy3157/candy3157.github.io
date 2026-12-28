@@ -1,0 +1,54 @@
+name: Check Kiko site
+on:
+  push:
+    branches: [design/kiko-native]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - name: Build without deploying
+        run: bundle exec jekyll build --strict_front_matter
+        env:
+          JEKYLL_ENV: production
+      - name: Check routes and assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import unquote, urlsplit
+          root = Path('_site')
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'img':
+                      images.add(unquote(urlsplit(a['src']).path))
+                  if tag == 'a' and a.get('href', '').endswith('.html'):
+                      posts.add(unquote(a['href']))
+          posts, images = set(), set()
+          for p in [root/'index.html', *root.glob('page*/index.html')]:
+              Links().feed(p.read_text())
+          assert len(posts) == len(list(Path('_posts').glob('*.md'))), len(posts)
+          for path in sorted(posts):
+              p = root/path.lstrip('/')
+              page = p.read_text()
+              assert 'class="post-title"' in page, path
+              Links().feed(page)
+          for path in images:
+              assert (root/path.lstrip('/')).is_file(), path
+          for tab in ['about','categories','tags','archives']:
+              assert (root/tab/'index.html').exists(), tab
+          print(len(posts), 'post links and', len(images), 'image paths verified')
+          PY
+      - name: Check internal links
+        run: bundle exec htmlproofer _site --disable-external
