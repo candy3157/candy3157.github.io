@@ -57,3 +57,162 @@ h6,
 .site-title {
   font-family: "NanumSquare", "Noto Sans KR", system-ui, sans-serif;
 }
+
+/* Terminal accents, with proportional type for Korean prose. */
+:root[data-bs-theme="dark"] {
+  --main-bg: #101315;
+  --main-border-color: #30383b;
+  --heading-color: #f2f5f4;
+  --text-color: #d6dddf;
+  --text-muted-color: #9ca9ae;
+  --text-muted-highlight-color: #c3ced0;
+  --link-color: #62e5ba;
+  --link-underline-color: #35765f;
+  --toc-highlight: var(--link-color);
+  --blockquote-text-color: #bdcaca;
+  --blockquote-border-color: #438e79;
+  --sidebar-bg: #0c0f11;
+  --sidebar-border-color: var(--main-border-color);
+  --sidebar-muted-color: var(--text-muted-color);
+  --sidebar-active-color: var(--link-color);
+  --sidebar-hover-bg: #182623;
+  --sidebar-btn-color: #afbfbb;
+  --site-title-color: var(--heading-color);
+  --site-subtitle-color: var(--text-muted-color);
+  --topbar-bg: rgba(16,19,21,.96);
+  --search-icon-color: var(--text-muted-color);
+  --highlight-bg-color: #090c0e;
+  --highlight-lineno-color: #899699;
+  --code-header-text-color: #aebcbf;
+  --language-border-color: var(--main-border-color);
+  --inline-code-bg: #1c302b;
+  --code-color: #95f0ce;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+::selection { background: #85ecc8; color: #091610; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 4px; }
+#sidebar #avatar { width: 4rem; height: 4rem; box-shadow: none; }
+#sidebar .site-title { font-size: 1.35rem; letter-spacing: -.04em; }
+#sidebar .site-subtitle { font-style: normal !important; }
+#sidebar ul li.nav-item a.nav-link, #search { border-radius: 4px; }
+#sidebar ul li.active a.nav-link { box-shadow: inset 2px 0 var(--link-color); }
+
+/* Keep the native mobile drawer, search results and post TOC. */
+#main-wrapper main { min-width: 0; }
+main:has(.log-head) + #panel-wrapper,
+main:has(article[data-toc]) + #panel-wrapper > .access { display: none; }
+#main-wrapper .container:has(.log-head) {
+  max-width: 56rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem) !important;
+}
+#main-wrapper .container:has(.log-head) :is(main, #tail-wrapper) {
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 100%;
+  padding-inline: .75rem !important;
+}
+.log-head { margin-top: 2.5rem; }
+.log-head p, .log-meta, .log-tags, .log-head nav {
+  font: .875rem/1.6 var(--mono);
+}
+.log-head p { color: var(--text-muted-color); margin: 0; }
+.log-head p span, .log-meta span, .log-meta b { color: var(--link-color); }
+.log-head h1 {
+  margin: .5rem 0 1.6rem;
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.log-head h1::after {
+  content: "";
+  display: inline-block;
+  width: .48em;
+  height: .85em;
+  margin-left: .25em;
+  background: var(--link-color);
+  vertical-align: -.04em;
+}
+.log-head nav, .log-meta, .log-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem 1rem;
+}
+.log-head nav { border-bottom: 1px solid var(--main-border-color); gap: .25rem 1.6rem; }
+.log-head nav > * { padding: .65rem 0; }
+.log-head nav span { color: var(--link-color); border-bottom: 2px solid; }
+#post-list { margin-top: 0; }
+.log-entry {
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--main-border-color);
+  overflow-wrap: anywhere;
+}
+.log-meta, .log-tags a, .log-head nav a { color: var(--text-muted-color); }
+.log-entry h2 {
+  margin: .55rem 0;
+  font-size: clamp(1.25rem, 2.25vw, 1.6rem);
+  line-height: 1.45;
+  letter-spacing: -.035em;
+  word-break: keep-all;
+  font-weight: 800;
+}
+.log-entry h2 a { color: var(--heading-color); }
+#post-list a, .log-head nav a { text-decoration: none; border: 0; }
+#post-list a:hover, .log-head nav a:hover { color: var(--link-color) !important; }
+.log-entry p {
+  margin: 0;
+  line-height: 1.8;
+  color: #b6c1c5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.log-tags { margin-top: .85rem; }
+.log-tags a { color: #80cfb7; }
+
+main article[data-toc] { max-width: 46rem; margin-inline: auto; }
+main article[data-toc] :is(h1,h2,h3,h4) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+main article[data-toc] header h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
+main article[data-toc] > .content {
+  font: 400 1.125rem/1.9 "Noto Sans KR", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+main article[data-toc] .content :is(p, li) { font-size: inherit; line-height: inherit; }
+main article[data-toc] .content > p { margin-bottom: 1.35em; }
+main article[data-toc] .content h2 {
+  font-size: 1.55em;
+  margin: 2.6em 0 .8em;
+  border-top: 1px solid var(--main-border-color);
+  padding-top: 1em;
+}
+main article[data-toc] .content h3 { font-size: 1.25em; margin: 2em 0 .7em; }
+main article[data-toc] .content strong { color: var(--heading-color); }
+main article[data-toc] .content blockquote { border-left: 3px solid var(--blockquote-border-color); }
+main .content :is(pre,code) { font-family: var(--mono); letter-spacing: normal; }
+main .content div.highlighter-rouge { border-radius: 5px; margin-block: 1.5rem; }
+main .content pre, main .content pre code { font-size: .925rem; line-height: 1.7; white-space: pre; }
+main .content div.highlight { overflow-x: auto; }
+main .content :not(pre) > code { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .log-head { margin-top: 1.75rem; }
+  .log-entry { padding: 1.5rem 0; }
+  .log-entry p { font-size: .96rem; -webkit-line-clamp: 3; }
+  main article[data-toc] > .content { font-size: 1.0625rem; line-height: 1.85; }
+  main article[data-toc] .content h2 { font-size: 1.38em; }
+  main .content pre, main .content pre code { font-size: .86rem; }
+}
+
+/* Older imports use h1 for sections and insert a rule just above them. */
+main article[data-toc] .content h1 { font-size: 1.7em; margin: 2em 0 .7em; }
+main article[data-toc] .content hr + :is(h1,h2) { border: none; padding-top: 0; margin-top: 1em; }
+main article[data-toc] .content > hr:first-child { display: none; }
+main article[data-toc] .content > hr:first-child + h1 { margin-top: 0; }
