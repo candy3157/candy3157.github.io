@@ -1,0 +1,29 @@
+---
+layout: default
+---
+<article class="kiko" data-toc="false">
+<header>
+  <div class="header-small">
+    <a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
+  </div>
+</header>
+<div class="post">
+  <div class="post-title">{{ page.title | escape_once }}</div>
+  <span class="post-date">
+    <time>{{ page.date | date_to_string }}</time>
+  </span>
+  <div class="post-tag">
+    <ul>
+      {% for tag in page.tags %}
+      <li>
+        <a href="{{ site.baseurl }}/tags/{{ tag | slugify | url_encode }}/">
+          <span>{{ tag | escape }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {{ content }}
+</div>
+</article>
