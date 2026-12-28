@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'ko' }}">
+{% include head.html %}
+<body>
+  {% include sidebar.html %}
+  <div class="reading-pane">
+    <div class="content-container">
+      <main id="content">{{ content }}</main>
+      {% include footer.html %}
+    </div>
+  </div>
+</body>
+</html>

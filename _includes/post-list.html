@@ -1,0 +1,10 @@
+<div class="archive-list">
+  {% for post in include.posts %}
+    <div class="archive-list-post">
+      <a href="{{ post.url | relative_url }}">
+        <time class="archive-list-post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date_to_string }}</time>
+        <div class="archive-list-post-title">{{ post.title | escape_once }}</div>
+      </a>
+    </div>
+  {% endfor %}
+</div>

@@ -1,4 +1,55 @@
 ---
-layout: home
-# Index page
+layout: default
 ---
+
+<div class="list">
+{% if site.posts.size == 0 %}
+  <h2>No post found</h2>
+{% else %}
+<!-- This loops through the paginated posts -->
+{% for post in paginator.posts %}
+  <div class="list-post">
+    {% if post.link %}
+    <a href="{{ post.link | escape }}">
+    {% else %}
+    <a href="{{ post.url | prepend: site.baseurl }}">
+    {% endif %}
+      <div class="list-post-date">
+        <time>{{ post.date | date_to_string }}</time>
+      </div>
+      <div class="list-post-title">
+        {{ post.title | escape_once }}
+      </div>
+      {% assign intro = post.content | split: '<p>' | slice: 1 | first | split: '</p>' | first | strip_html | strip %}
+      {% assign summary = post.description | default: intro %}
+      {% if summary and summary != empty %}
+        <div class="list-post-desc">{{ summary | strip_html | normalize_whitespace | truncate: 62 | escape_once }}</div>
+      {% endif %}
+    </a>
+  </div>
+{% endfor %}
+  <!-- Pagination links -->
+  <div class="list-pagination">
+    <span class="list-pagination-previous">
+      {% if paginator.previous_page %}
+        <a href="{{ paginator.previous_page_path | prepend: site.baseurl }}" class="previous">
+          ← previous
+        </a>
+      {% else %}
+
+      {% endif %}
+    </span>
+
+    <span class="list-pagination-next">
+      {% if paginator.next_page %}
+        <a href="{{ paginator.next_page_path | prepend: site.baseurl }}" class="next">
+          next →
+        </a>
+      {% else %}
+
+      {% endif %}
+    </span>
+
+  </div>
+{% endif %}
+</div>

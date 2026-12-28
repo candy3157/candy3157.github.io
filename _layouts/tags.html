@@ -1,0 +1,12 @@
+---
+layout: default
+---
+<div class="page-title">태그</div>
+{% assign topics = site.tags | sort %}
+<div class="tag-index">
+  <ul>
+    {% for item in topics %}
+      <li><a href="{{ site.baseurl }}/tags/{{ item[0] | slugify | url_encode }}/"><span>{{ item[0] | escape }}</span><span class="count">{{ item[1].size }}</span></a></li>
+    {% endfor %}
+  </ul>
+</div>
