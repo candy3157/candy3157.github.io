@@ -2,7 +2,12 @@ name: Sync Notion Posts
 
 on:
   push:
-    branches: [sync/notion-recovery]
+    branches: [main]
+    paths:
+      - .github/workflows/sync-notion-posts.yml
+      - scripts/sync-notion-posts.mjs
+      - scripts/notion-render.mjs
+      - scripts/check-notion.py
   workflow_dispatch:
   schedule:
     - cron: "0 15 * * *"
@@ -28,6 +33,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: node --test scripts/notion-render.test.mjs
 
       - name: Sync posts from Notion
         run: npm run sync:notion

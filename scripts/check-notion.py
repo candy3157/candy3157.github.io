@@ -21,7 +21,7 @@ root = Path('_site')
 count = images = tables = 0
 for post in Path('_posts').glob('*.md'):
     s = post.read_text()
-    if not re.search('^notion_id:',s.split('---',2)[1],re.M):
+    if not s.startswith('---') or not re.search('^notion_id:',s.split('---',2)[1],re.M):
         continue
     target = root / (post.stem[11:].lower() + '.html')
     scan = Scan()

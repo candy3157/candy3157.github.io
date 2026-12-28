@@ -134,9 +134,16 @@ async function saveImage(stage, metadata, data, filename) {
   const mime = (response.headers.get("content-type") || "").split(";")[0].trim();
   const ext = imageExtensionFromContentType(mime) ||
     (mime === "application/octet-stream" && imageExtensionFromUrl(url));
-  if (!ext || ext === ".svg") throw Error("Unexpected image type " + mime);
+  if (!ext) throw Error("Unexpected image type " + mime);
   const bytes = Buffer.from(await response.arrayBuffer());
-  if (!bytes.length) throw Error("Empty image");
+  const signatures = {
+    ".jpg": "ffd8ff", ".jpeg": "ffd8ff", ".png": "89504e470d0a1a0a",
+    ".gif": "47494638", ".webp": "52494646",
+  };
+  const valid = ext === ".svg"
+    ? /<svg[\s>]/i.test(bytes.subarray(0, 4096).toString())
+    : bytes.subarray(0,8).toString("hex").startsWith(signatures[ext]);
+  if (!valid) throw Error("Unexpected image contents");
   await fs.writeFile(path.join(stage, metadata.imageDir, filename + ext), bytes);
   return metadata.imageUrlPrefix + "/" + filename + ext;
 }
@@ -209,7 +216,7 @@ async function sync(stage) {
     for (const name of names) await fs.copyFile(path.join(dir,name),path.join(meta.imageDir,name));
     await fs.copyFile(path.join(stage,meta.filePath),meta.filePath);
     for (const name of await fs.readdir(meta.imageDir)) {
-      if (/^(image-\d+|nested-[a-f0-9]+)\.(png|jpe?g|webp|gif)$/i.test(name) && !names.includes(name))
+      if (/^(image-\d+|nested-[a-f0-9]+)\.(png|jpe?g|webp|gif|svg)$/i.test(name) && !names.includes(name))
         await fs.unlink(path.join(meta.imageDir, name));
     }
   }
