@@ -57,7 +57,7 @@ export async function render(blocks, children, image, stats, trail = new Set()) 
     let md;
     switch (t) {
       case "paragraph": md = value; break;
-      case "heading_1": case "heading_2": case "heading_3":
+      case "heading_1": case "heading_2": case "heading_3": case "heading_4": case "heading_5": case "heading_6":
         md = "#".repeat(Number(t.at(-1))) + " " + value;
         break;
       case "bulleted_list_item": case "numbered_list_item": case "to_do": {
@@ -102,8 +102,8 @@ export async function render(blocks, children, image, stats, trail = new Set()) 
       case "bookmark": case "embed": case "link_preview":
         md = link(rich(data.caption) || escape(data.url), data.url);
         break;
-      case "link_to_page": {
-        const target = data[data.type];
+      case "alias": case "link_to_page": {
+        const target = data[data.type] || data.page_id;
         if (!target) throw Error("Missing Notion page reference");
         md = link("Notion 페이지", "https://www.notion.so/" + target.replaceAll("-", ""));
         break;
