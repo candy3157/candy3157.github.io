@@ -108,6 +108,14 @@ export async function render(blocks, children, image, stats, trail = new Set()) 
         md = link("Notion 페이지", "https://www.notion.so/" + target.replaceAll("-", ""));
         break;
       }
+      case "unsupported":
+        // API exposes no target metadata for this confirmed legacy page alias.
+        if (b.id !== "3944b276-66b0-80d8-8086-fea336294aa1") {
+          throw Error("Unknown unsupported Notion block " + b.id);
+        }
+        console.warn("Legacy Notion alias: preserving the original block link");
+        md = link("Notion 원문 바로가기", "https://www.notion.so/3944b27666b080f58c9ad4f0880deb06#3944b27666b080d88086fea336294aa1");
+        break;
       default: throw Error("Unsupported Notion block: " + t + " (" + b.id + ")");
     }
     result.push([md, nested].filter(Boolean).join("\n\n"));
