@@ -30,7 +30,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   max-width: 864px;
   padding: 42px 18px 90px;
   margin: 0 auto;
-  font-family: 'Spoqa Han Sans', 'Source Sans Pro', Apple SD Gothic Neo, Nanum Barun Gothic, Nanum Gothic, Verdana, Arial, Dotum, sans-serif;
+  font-family: 'Spoqa Han Sans', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   font-size: 18px;
   font-weight: 400;
   line-height: 1.6;
@@ -42,7 +42,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   #main-wrapper main .kiko { padding: 36px 23.4px; }
 }
 @media (max-width: 684px) {
-  #main-wrapper main .kiko { font-size: 16px; font-weight: 300; }
+  #main-wrapper main .kiko { font-size: 16px; font-weight: 400; }
 }
 #main-wrapper main .kiko :is(h1,h2,h3,h4,h5,h6) {
   font-family: inherit;
@@ -72,7 +72,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #main-wrapper main .kiko h4,
 #main-wrapper main .kiko h5,
 #main-wrapper main .kiko h6 {
-  font-weight: 600;
+  font-weight: 700;
 }
 #main-wrapper main .kiko h1 {
   padding-top: 0.3em;
@@ -189,7 +189,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 }
 #main-wrapper main .kiko strong {
   color: #333;
-  font-weight: 600;
+  font-weight: 700;
 }
 #main-wrapper main .kiko abbr {
   font-size: 85%;
@@ -208,7 +208,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   padding: 0 0 0 25.2px;
   margin: 0 36px 18px 0;
   color: #868e96;
-  border-left: 5.3999999999999995px solid #dee2e6;
+  border-left: 5.4px solid #dee2e6;
 }
 #main-wrapper main .kiko a.footnote:hover,
 #main-wrapper main .kiko .post p a.footnote:hover,
@@ -517,66 +517,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 #main-wrapper main .kiko .highlight .il {
   color: #009999;
 }
-#main-wrapper main .kiko .header-title a:hover,
-#main-wrapper main .kiko .header-title a:focus {
-  text-decoration: none;
-}
-#main-wrapper main .kiko .header-title a {
-  color: #343a40;
-}
-#main-wrapper main .kiko .header-title span {
-  color: #adb5bd;
-}
-#main-wrapper main .kiko .header-title {
-  margin: 0.3em 0;
-  font-size: 2.25em;
-  line-height: 1.2em;
-  font-weight: 600;
-}
-#main-wrapper main .kiko .header-nav a:hover,
-#main-wrapper main .kiko .header-nav a:focus {
-  color: #495057;
-  text-decoration: none;
-}
-#main-wrapper main .kiko .header-nav a {
-  color: #495057;
-  text-transform: lowercase;
-  -webkit-transition: all .2s ease;
-  -moz-transition: all .2s ease;
-  transition: all .2s ease;
-  margin-right: 5.3999999999999995px;
-}
-#main-wrapper main .kiko .header {
-  padding: 2%;
-  margin-bottom: 1.5em;
-}
-#main-wrapper main .kiko .header-small a:hover,
-#main-wrapper main .kiko .header-small a:focus {
-  text-decoration: none;
-}
-#main-wrapper main .kiko .header-small a {
-  color: #343a40;
-}
-#main-wrapper main .kiko .header-small {
-  text-align: left;
-  margin-bottom: 13.5px;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-#main-wrapper main .kiko .page-title {
-  margin-top: 0;
-  margin-bottom: 36px;
-  font-size: 2.25em;
-  line-height: 1.2em;
-  font-weight: 600;
-}
 #main-wrapper main .kiko .post-title {
   margin-top: 0px;
-  margin-bottom: 5.3999999999999995px;
+  margin-bottom: 5.4px;
   font-size: 2.25em;
   line-height: 1.2em;
-  font-weight: 600;
+  font-weight: 700;
 }
 #main-wrapper main .kiko .post-date {
   margin-bottom: 9px;
@@ -636,9 +582,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   color: #343a40;
 }
 #main-wrapper main .kiko .list-post-title {
-  margin-bottom: 5.3999999999999995px;
+  margin-bottom: 5.4px;
   font-size : 32.4px;
-  font-weight: 600;
+  font-weight: 700;
 }
 #main-wrapper main .kiko .list-post-date {
   color: #868e96;
@@ -680,4 +626,33 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   margin-top: 72px;
   padding-top: 36px;
   padding-bottom: 36px;
+}
+
+/* Same WOFF2 files as Spoqa's original Korean subset. See the adjacent OFL. */
+@font-face {
+  font-family: 'Spoqa Han Sans';
+  src: url('../fonts/spoqa/SpoqaHanSansRegular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Spoqa Han Sans';
+  src: url('../fonts/spoqa/SpoqaHanSansBold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+#main-wrapper main .kiko :is(.list-post-title,.post-title) {
+  letter-spacing: normal;
+  word-break: keep-all;
+}
+#main-wrapper main .kiko .list-post-desc { line-height: 1.6; }
+#main-wrapper main .kiko .list-post a { display: block; }
+@media (min-width: 850px) {
+  #topbar-wrapper { display: none !important; }
+}
+@media (max-width: 849px) {
+  #topbar-wrapper { background: transparent; border: 0; box-shadow: none; }
+  #topbar #topbar-title, #topbar #search-trigger, #topbar #search,
+  #topbar #search-cancel, #topbar #breadcrumb { display: none !important; }
+  #topbar #sidebar-trigger { background: white; border-radius: 50%; }
 }

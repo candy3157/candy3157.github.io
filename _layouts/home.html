@@ -3,15 +3,6 @@ layout: default
 ---
 
 <div class="kiko">
-<header class="header">
-  <div class="header-title"><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a></div>
-  <nav class="header-nav" aria-label="바로가기">
-    <a href="{{ '/about/' | relative_url }}">About</a>
-    <a href="{{ '/archives/' | relative_url }}">Archive</a>
-    <a href="{{ '/tags/' | relative_url }}">Tags</a>
-  </nav>
-</header>
-
 <div class="list">
 {% if site.posts.size == 0 %}
   <h2>No post found</h2>
@@ -30,14 +21,12 @@ layout: default
       <div class="list-post-title">
         {{ post.title | escape_once }}
       </div>
-      {% if post.description %}
-      <div class="list-post-desc">
-        {{ post.description | strip_html | escape_once }}
-      </div>
+      {% assign intro = post.content | split: '<p>' | slice: 1 | first | split: '</p>' | first | strip_html | strip %}
+      {% assign summary = post.description | default: intro %}
+      {% if summary and summary != empty %}
+        <div class="list-post-desc">{{ summary | strip_html | normalize_whitespace | truncate: 62 | escape_once }}</div>
       {% endif %}
     </a>
-
-
   </div>
 {% endfor %}
   <!-- Pagination links -->
