@@ -1,3 +1,5 @@
+import { render } from "./notion-render.mjs";
+import os from "node:os";
 import { Client } from "@notionhq/client";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -32,7 +34,7 @@ const slugify = (value) =>
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 
-async function getPublishedPages() {
+async function getPages() {
   const pages = [];
   let cursor;
 
@@ -43,11 +45,7 @@ async function getPublishedPages() {
       sorts: [{ property: "Published Date", direction: "descending" }],
     });
 
-    pages.push(
-      ...res.results.filter(
-        (page) => propOption(page.properties, "Status") === "Published",
-      ),
-    );
+    pages.push(...res.results);
     cursor = res.has_more ? res.next_cursor : undefined;
   } while (cursor);
 
@@ -80,6 +78,9 @@ function getPageMetadata(page) {
   const slug = propText(props, "Slug") || slugify(title);
   const categories = propMulti(props, "Categories");
   const tags = propMulti(props, "Tags").map((tag) => tag.toLowerCase());
+  if (!title.trim() || !slug || !/^[\p{L}\p{N}_-]+$/u.test(slug) || !/^\d{4}-\d\d-\d\d$/.test(date)) {
+    throw Error("Invalid Title, Slug or date for " + page.id);
+  }
   const postKey = `${date}-${slug}`;
   const filePath = path.join("_posts", `${date}-${slug}.md`);
   const imageDir = path.join(postImageRoot, postKey);
@@ -118,87 +119,51 @@ function imageExtensionFromUrl(url) {
   }
 }
 
-function markdownAltText(value) {
-  return value.replace(/[\[\]\n]/g, " ").trim() || "image";
+async function saveImage(stage, metadata, data, filename) {
+  const url = imageUrlFromBlock(data);
+  if (!url || !url.startsWith("https://")) throw Error("Image URL missing or not HTTPS");
+  let response;
+  for (let i = 0; i < 3; i++) {
+    try {
+      response = await fetch(url, {signal: AbortSignal.timeout(30000)});
+      if (response.ok) break;
+    } catch { response = null; }
+    await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+  }
+  if (!response?.ok) throw Error("Image download failed: " + (response?.status || "network error"));
+  const mime = (response.headers.get("content-type") || "").split(";")[0].trim();
+  const ext = imageExtensionFromContentType(mime) ||
+    (mime === "application/octet-stream" && imageExtensionFromUrl(url));
+  if (!ext) throw Error("Unexpected image type " + mime);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const signatures = {
+    ".jpg": "ffd8ff", ".jpeg": "ffd8ff", ".png": "89504e470d0a1a0a",
+    ".gif": "47494638", ".webp": "52494646",
+  };
+  const valid = ext === ".svg"
+    ? /<svg[\s>]/i.test(bytes.subarray(0, 4096).toString())
+    : bytes.subarray(0,8).toString("hex").startsWith(signatures[ext]);
+  if (!valid) throw Error("Unexpected image contents");
+  await fs.writeFile(path.join(stage, metadata.imageDir, filename + ext), bytes);
+  return metadata.imageUrlPrefix + "/" + filename + ext;
 }
 
-async function downloadImage(url, metadata, imageState) {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Failed to download image: ${response.status} ${url}`);
-  }
-
-  imageState.count += 1;
-
-  const contentType = response.headers.get("content-type") || "";
-  const extension =
-    imageExtensionFromContentType(contentType) || imageExtensionFromUrl(url) || ".png";
-  const filename = `image-${String(imageState.count).padStart(3, "0")}${extension}`;
-  const filePath = path.join(metadata.imageDir, filename);
-  const fileBuffer = Buffer.from(await response.arrayBuffer());
-
-  await fs.mkdir(metadata.imageDir, { recursive: true });
-  await fs.writeFile(filePath, fileBuffer);
-
-  return `${metadata.imageUrlPrefix}/${filename}`;
-}
-
-async function blockToMarkdown(block, metadata, imageState) {
-  const type = block.type;
-  const data = block[type];
-
-  if (type === "paragraph") return text(data.rich_text);
-  if (type === "heading_1") return `# ${text(data.rich_text)}`;
-  if (type === "heading_2") return `## ${text(data.rich_text)}`;
-  if (type === "heading_3") return `### ${text(data.rich_text)}`;
-  if (type === "bulleted_list_item") return `- ${text(data.rich_text)}`;
-  if (type === "numbered_list_item") return `1. ${text(data.rich_text)}`;
-  if (type === "quote") return `> ${text(data.rich_text)}`;
-  if (type === "code")
-    return `\`\`\`${data.language || ""}\n${text(data.rich_text)}\n\`\`\``;
-  if (type === "divider") return "---";
-
-  if (type === "image") {
-    const url = imageUrlFromBlock(data);
-    if (!url) return "";
-
-    const localUrl = await downloadImage(url, metadata, imageState);
-    const altText = markdownAltText(text(data.caption || []));
-
-    return `![${altText}]({{ '${localUrl}' | relative_url }})`;
-  }
-
-  return "";
-}
-
-async function syncPage(page, metadata) {
-  const blocks = await getBlocks(page.id);
-  const imageState = { count: 0 };
-  const markdownBlocks = [];
-
-  await fs.rm(metadata.imageDir, { recursive: true, force: true });
-
-  for (const block of blocks) {
-    const markdown = await blockToMarkdown(block, metadata, imageState);
-    if (markdown) markdownBlocks.push(markdown);
-  }
-
-  const body = markdownBlocks.join("\n\n");
-
+async function convert(stage, page, meta) {
+  const stats = {};
+  let top = 0;
+  await fs.mkdir(path.join(stage, meta.imageDir), {recursive: true});
+  const body = await render(await getBlocks(page.id), getBlocks, async (data, id, depth) => {
+    const filename = depth ? "nested-" + id.replaceAll("-", "") : "image-" + String(++top).padStart(3, "0");
+    const src = await saveImage(stage, meta, data, filename);
+    return "{{ '" + src + "' | relative_url }}";
+  }, stats);
+  if (!body.trim()) throw Error("Blank post " + meta.filePath);
   const frontMatter = yaml.dump({
-    layout: "post",
-    title: metadata.title,
-    date: `${metadata.date} 00:00:00 +0900`,
-    categories: metadata.categories,
-    tags: metadata.tags,
-    notion_id: page.id,
+    layout: "post", title: meta.title, date: meta.date + " 00:00:00 +0900",
+    categories: meta.categories, tags: meta.tags, notion_id: page.id,
   });
-
-  const content = `---\n${frontMatter}---\n\n${body}\n`;
-
-  await fs.mkdir("_posts", { recursive: true });
-  await fs.writeFile(metadata.filePath, content, "utf8");
+  await fs.writeFile(path.join(stage, meta.filePath), "---\n" + frontMatter + "---\n\n" + body + "\n");
+  console.log(meta.filePath, JSON.stringify(stats));
 }
 
 function frontMatterFromMarkdown(content) {
@@ -208,42 +173,60 @@ function frontMatterFromMarkdown(content) {
   return yaml.load(match[1]) || {};
 }
 
-async function cleanupRemovedPosts(expectedPostPaths) {
-  let deleted = 0;
-  const entries = await fs.readdir("_posts", { withFileTypes: true });
 
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
-
-    const filePath = path.join("_posts", entry.name);
-    const content = await fs.readFile(filePath, "utf8");
-    const frontMatter = frontMatterFromMarkdown(content);
-    const notionId = frontMatter.notion_id;
-
-    if (!notionId) continue;
-
-    const expectedPath = expectedPostPaths.get(notionId);
-    if (!expectedPath || path.normalize(filePath) !== path.normalize(expectedPath)) {
-      const imageDir = path.join(postImageRoot, path.basename(filePath, ".md"));
-
-      await fs.unlink(filePath);
-      await fs.rm(imageDir, { recursive: true, force: true });
-      deleted += 1;
+async function sync(stage) {
+  const pages = await getPages();
+  const byId = new Map(pages.map(p => [p.id, p]));
+  const targets = new Map();
+  const existing = new Map();
+  const obsolete = [];
+  for (const name of await fs.readdir("_posts")) {
+    if (!name.endsWith(".md")) continue;
+    const file = path.join("_posts", name);
+    const old = frontMatterFromMarkdown(await fs.readFile(file, "utf8"));
+    existing.set(file, old.notion_id);
+    if (!old.notion_id) continue;
+    const current = byId.get(old.notion_id);
+    if (!current || !propOption(current.properties, "Status")) {
+      throw Error("Missing page or status, refusing to remove " + file);
+    }
+    if (propOption(current.properties, "Status") !== "Published" || getPageMetadata(current).filePath !== file)
+      obsolete.push(file);
+  }
+  const slugs = new Set([...existing].filter(([,id]) => !id).map(([file]) =>
+    path.basename(file, ".md").slice(11).toLowerCase()));
+  for (const page of pages) {
+    if (propOption(page.properties, "Status") !== "Published") continue;
+    const meta = getPageMetadata(page);
+    const slug = path.basename(meta.filePath, ".md").slice(11).toLowerCase();
+    if (slugs.has(slug) || (existing.has(meta.filePath) && existing.get(meta.filePath) !== page.id))
+      throw Error("Post collision: " + meta.filePath);
+    slugs.add(slug);
+    targets.set(page, meta);
+  }
+  if (!targets.size) throw Error("Empty published set; original files preserved");
+  await fs.mkdir(path.join(stage, "_posts"));
+  for (const [page, meta] of targets) await convert(stage, page, meta);
+  // Only update the checkout once every page, block and image is available.
+  // The workflow publishes a single commit after the build passes.
+  for (const meta of targets.values()) {
+    await fs.mkdir(meta.imageDir, {recursive:true});
+    const dir = path.join(stage, meta.imageDir);
+    const names = await fs.readdir(dir);
+    for (const name of names) await fs.copyFile(path.join(dir,name),path.join(meta.imageDir,name));
+    await fs.copyFile(path.join(stage,meta.filePath),meta.filePath);
+    for (const name of await fs.readdir(meta.imageDir)) {
+      if (/^(image-\d+|nested-[a-f0-9]+)\.(png|jpe?g|webp|gif|svg)$/i.test(name) && !names.includes(name))
+        await fs.unlink(path.join(meta.imageDir, name));
     }
   }
-
-  return deleted;
+  for (const file of obsolete) {
+    await fs.unlink(file);
+    await fs.rm(path.join(postImageRoot, path.basename(file, ".md")), {recursive:true, force:true});
+  }
+  console.log("Synced " + targets.size + " Notion posts. Removed " + obsolete.length + " old paths.");
 }
 
-const pages = await getPublishedPages();
-const expectedPostPaths = new Map();
-
-for (const page of pages) {
-  const metadata = getPageMetadata(page);
-  expectedPostPaths.set(page.id, metadata.filePath);
-  await syncPage(page, metadata);
-}
-
-const deleted = await cleanupRemovedPosts(expectedPostPaths);
-
-console.log(`Synced ${pages.length} Notion posts. Deleted ${deleted} stale posts.`);
+const stage = await fs.mkdtemp(path.join(os.tmpdir(), "notion-sync-"));
+try { await sync(stage); }
+finally { await fs.rm(stage, {recursive:true, force:true}); }
