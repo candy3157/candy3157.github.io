@@ -7,6 +7,7 @@ gem "jekyll-archives", "~> 2.3"
 gem "jekyll-seo-tag", "~> 2.8"
 gem "jekyll-sitemap", "~> 1.4"
 gem "jekyll-feed", "~> 0.17"
+gem "nokogiri", "~> 1.16"
 gem "html-proofer", "~> 5.0", group: :test
 gem "webrick", "~> 1.8"
 

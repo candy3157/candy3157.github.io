@@ -78,5 +78,24 @@ jobs:
               assert (root/tab/'index.html').exists(), tab
           print(count, 'post links and', len(images), 'image paths verified (including avatar)')
           PY
+      - name: Verify rendered post outlines
+        run: |
+          bundle exec ruby -rnokogiri - <<'RUBY'
+          total = 0
+          Dir.glob('_site/*.html').each do |path|
+            doc = Nokogiri::HTML5(File.read(path))
+            links = doc.css('.post-outline a')
+            ids = doc.css('.post [id]').map { |el| el['id'] }
+            links.each do |link|
+              id = link['href'].delete_prefix('#')
+              abort "Invalid target in #{path}: #{id}" unless ids.count(id) == 1
+            end
+            total += links.length
+          end
+          sample = Nokogiri::HTML5(File.read('_site/firmware.html'))
+          labels = sample.css('.post-outline a').map(&:text)
+          abort 'Incorrect firmware outline' unless labels.length == 11 && labels.each_with_index.all? { |s,i| s.start_with?("#{i+1}.") }
+          puts "Verified #{total} links and all 11 firmware sections"
+          RUBY
       - name: Check internal links
         run: bundle exec htmlproofer _site --disable-external

@@ -1,0 +1,83 @@
+.post-outline {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  font-size: 15px;
+  color: #595959;
+  strong { display: none; }
+  button {
+    display: none;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid #eee;
+    padding: 11px 4px;
+    text-align: left;
+    background: white;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    &::after { content: "−"; float: right; }
+    &[aria-expanded="false"]::after { content: "+"; }
+  }
+  &.ready button { display: block; }
+  &.ready button[aria-expanded="false"] + #outline-links { display: none; }
+  a {
+    display: block;
+    position: relative;
+    padding: 5px 12px 5px 20px;
+    line-height: 1.55;
+    color: #717171;
+    &:hover, &:focus-visible, &[aria-current] {
+      color: #3056a0;
+      text-decoration: none;
+    }
+    &[aria-current] {
+      font-weight: 700;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 6px auto 6px 0;
+        width: 2px;
+        background: currentColor;
+      }
+    }
+    &:focus-visible { outline: 2px solid #3056a0; outline-offset: -2px; }
+  }
+}
+#outline-links {
+  border-left: 1px solid #eee;
+  overflow-y: auto;
+  max-height: 52vh;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.post-outline ~ .post :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 66px; }
+.post-outline ~ .post #markdown-toc { display: none; }
+
+@media (min-width: 1200px) {
+  .content-container:has(.post-outline) {
+    --rail: clamp(230px, 20vw, 310px);
+    max-width: calc(48rem + var(--rail) + 2rem);
+    #content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--rail);
+      column-gap: 2rem;
+      align-items: start;
+    }
+    .post { grid-area: 1 / 1; min-width: 0; }
+    .footer { margin-right: calc(var(--rail) + 2rem); }
+  }
+  .post-outline {
+    grid-area: 1 / 2;
+    top: 2rem;
+    min-width: 0;
+    strong { display: block; margin: 0 0 .6rem 17px; font-size: 17px; }
+    &.ready button { display: none; }
+    &.ready button[aria-expanded="false"] + #outline-links { display: block; }
+    a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  #outline-links { max-height: calc(100vh - 7rem); }
+  .post-outline ~ .post :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 32px; }
+}

@@ -1,6 +1,19 @@
 ---
 layout: default
 ---
+{% assign sections = content | post_sections %}
+{% if sections.size > 0 and page.toc != false %}
+  <nav class="post-outline" aria-label="바로가기">
+    <strong>바로가기</strong>
+    <button type="button" aria-expanded="true" aria-controls="outline-links">바로가기</button>
+    <div id="outline-links">
+      {% for section in sections %}
+        <a href="#{{ section.id | escape }}" title="{{ section.label | escape }}">{{ section.label | escape }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+  <script defer src="{{ '/assets/js/post-outline.js' | relative_url }}"></script>
+{% endif %}
 <div class="post">
   <div class="post-title">{{ page.title | escape_once }}</div>
   <span class="post-date">
