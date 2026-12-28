@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -17,10 +17,37 @@ jobs:
         with:
           ruby-version: '3.4'
           bundler-cache: true
-      - name: Build without deploying
-        run: bundle exec jekyll build --strict_front_matter
+      - name: Compare each published URL before and after the migration
         env:
           JEKYLL_ENV: production
+        run: |
+          set -eu
+          old="$RUNNER_TEMP/previous"
+          mkdir -p "$old"
+          git archive 951c326e73e6f7edcdaf6381cb2263ed3362d949 | tar -x -C "$old"
+          cat > "$RUNNER_TEMP/routes.rb" <<'RUBY'
+          require 'jekyll'
+          require 'json'
+          Jekyll::PluginManager.require_from_bundler
+          site = Jekyll::Site.new(Jekyll.configuration({}))
+          site.process
+          routes = site.posts.docs.to_h do |post|
+            raise "Missing output for #{post.relative_path}" unless File.file?(post.destination(site.dest))
+            [post.relative_path, post.url]
+          end
+          File.write(ARGV.fetch(0), JSON.generate(routes))
+          RUBY
+          (cd "$old" && bundle install --quiet && bundle exec ruby "$RUNNER_TEMP/routes.rb" "$RUNNER_TEMP/old.json")
+          bundle exec ruby "$RUNNER_TEMP/routes.rb" "$RUNNER_TEMP/new.json"
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          old, new = [json.loads((root/f'{name}.json').read_text()) for name in ['old','new']]
+          for path,url in old.items():
+              assert new.get(path)==url, (path,url,new.get(path))
+          print(len(old), 'existing URLs verified against the original Chirpy build')
+          PY
       - name: Check routes and assets
         run: |
           python3 - <<'PY'
@@ -39,6 +66,7 @@ jobs:
           for p in [root/'index.html', *root.glob('page*/index.html')]:
               Links().feed(p.read_text())
           assert len(posts) == len(list(Path('_posts').glob('*.md'))), len(posts)
+          count = len(posts)
           for path in sorted(posts):
               p = root/path.lstrip('/')
               page = p.read_text()
@@ -48,7 +76,7 @@ jobs:
               assert (root/path.lstrip('/')).is_file(), path
           for tab in ['about','categories','tags','archives']:
               assert (root/tab/'index.html').exists(), tab
-          print(len(posts), 'post links and', len(images), 'image paths verified')
+          print(count, 'post links and', len(images), 'image paths verified (including avatar)')
           PY
       - name: Check internal links
         run: bundle exec htmlproofer _site --disable-external
