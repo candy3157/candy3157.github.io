@@ -1,0 +1,683 @@
+/*! Kiko-plus | https://github.com/AWEEKJ/Kiko-plus
+The MIT License (MIT)
+
+Copyright (c) 2016 AWEEKJ(Hanju Jamie Jo)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+*/
+
+/* Kiko-plus uses an 18px root. Scope its rem sizes to the reading pane
+   to keep the original Chirpy sidebar dimensions. */
+#main-wrapper .container:has(.kiko) {
+  max-width: 864px;
+  padding-inline: 0 !important;
+}
+#main-wrapper .container:has(.kiko) :is(main, #tail-wrapper) {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 0 !important;
+}
+#main-wrapper .container:has(.kiko) #panel-wrapper { display: none; }
+#main-wrapper .container:has(.kiko) #tail-wrapper { padding-inline: 18px !important; }
+#main-wrapper main .kiko {
+  box-sizing: border-box;
+  max-width: 864px;
+  padding: 42px 18px 90px;
+  margin: 0 auto;
+  font-family: 'Spoqa Han Sans', 'Source Sans Pro', Apple SD Gothic Neo, Nanum Barun Gothic, Nanum Gothic, Verdana, Arial, Dotum, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+  background: #fff;
+  color: #343a40;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 864px) {
+  #main-wrapper main .kiko { padding: 36px 23.4px; }
+}
+@media (max-width: 684px) {
+  #main-wrapper main .kiko { font-size: 16px; font-weight: 300; }
+}
+#main-wrapper main .kiko :is(h1,h2,h3,h4,h5,h6) {
+  font-family: inherit;
+  margin: revert;
+  color: inherit;
+  letter-spacing: normal;
+}
+#main-wrapper main .kiko a { border: 0; }
+#main-wrapper main .kiko .list-pagination { display: flow-root; }
+#main-wrapper main .kiko .post-tag ul li::before { content: none; }
+#main-wrapper main .kiko .code-header { display: none; }
+#main-wrapper main .kiko .table-wrapper { overflow-x: auto; }
+#main-wrapper main .kiko .highlight .rouge-table { margin: 0; border: none; }
+#main-wrapper main .kiko .highlight .rouge-table td { padding: 0; border: none; }
+#main-wrapper main .kiko .highlight .rouge-gutter { display: none; }
+#main-wrapper main .kiko a:hover,
+#main-wrapper main .kiko a:focus {
+  text-decoration: underline;
+}
+#main-wrapper main .kiko a {
+  color: #1b6ec2;
+  text-decoration: none;
+}
+#main-wrapper main .kiko h1,
+#main-wrapper main .kiko h2,
+#main-wrapper main .kiko h3,
+#main-wrapper main .kiko h4,
+#main-wrapper main .kiko h5,
+#main-wrapper main .kiko h6 {
+  font-weight: 600;
+}
+#main-wrapper main .kiko h1 {
+  padding-top: 0.3em;
+  padding-bottom: 0.3em;
+  font-size: 2.25em;
+  line-height: 1.2em;
+  border-bottom: 1px solid #eee;
+}
+#main-wrapper main .kiko h2 {
+  padding-top: 0.3em;
+  padding-bottom: 0.3em;
+  font-size: 1.75em;
+  line-height: 1.225em;
+  border-bottom: 1px solid #eee;
+}
+#main-wrapper main .kiko h3 {
+  font-size: 1.5em;
+  line-height: 1.43em;
+}
+#main-wrapper main .kiko h4 {
+  font-size: 1.25em;
+}
+#main-wrapper main .kiko h5 {
+  font-size: 1em;
+}
+#main-wrapper main .kiko h6 {
+  font-size: 1em;
+  color: #868e96;
+}
+#main-wrapper main .kiko p {
+  color: #343a40;
+  margin: 0 0 18px;
+  line-height: 1.7em;
+}
+#main-wrapper main .kiko ol,
+#main-wrapper main .kiko ul,
+#main-wrapper main .kiko dl {
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  list-style-image: none;
+}
+#main-wrapper main .kiko ol > li:before,
+#main-wrapper main .kiko ul > li:before {
+  position: absolute;
+  width: 1.7em;
+  margin-left: -1.7em;
+  display: inline-block;
+  box-sizing: border-box;
+  text-align: right;
+}
+#main-wrapper main .kiko ul > li:before {
+  content: "\2022";
+  padding-right: 0.65em;
+  font-family: inherit;
+  font-size: 1.2em;
+  line-height: 1.2;
+}
+#main-wrapper main .kiko ol > li:before {
+  counter-increment: section;
+  content: counter(section) ".";
+  padding-right: 0.65em;
+  font-family: inherit;
+  font-size: 1em;
+  line-height: inherit;
+}
+#main-wrapper main .kiko ol {
+  counter-reset: section;
+}
+#main-wrapper main .kiko ol > li > ol,
+#main-wrapper main .kiko ol > li > ul,
+#main-wrapper main .kiko ul > li > ol,
+#main-wrapper main .kiko ul > li > ul {
+  margin-top: 0.8em;
+}
+#main-wrapper main .kiko ol > li,
+#main-wrapper main .kiko ul > li {
+  margin: 0 auto 0.8em 1.7em;
+  line-height: 1.55;
+}
+#main-wrapper main .kiko li > ol > li,
+#main-wrapper main .kiko li > ul > li {
+  font-size: .95em;
+  margin: 0 auto .76em 1.615em;
+}
+@media (max-width: 684px) {
+#main-wrapper main .kiko dt {
+  width: 120px;
+}
+}
+#main-wrapper main .kiko dt {
+  float: left;
+  width: 180px;
+  overflow: auto;
+  clear: left;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: bold;
+  margin-bottom: 0.8em;
+}
+@media (max-width: 684px) {
+#main-wrapper main .kiko dd {
+  margin-left: 140px;
+}
+}
+#main-wrapper main .kiko dd {
+  margin-left: 200px;
+  margin-bottom: 0.8em;
+}
+#main-wrapper main .kiko hr {
+  border: 0;
+  border-top: 1px solid #f1f3f5;
+  margin: 27px auto;
+}
+#main-wrapper main .kiko strong {
+  color: #333;
+  font-weight: 600;
+}
+#main-wrapper main .kiko abbr {
+  font-size: 85%;
+  font-weight: bold;
+  color: #555;
+  text-transform: uppercase;
+}
+#main-wrapper main .kiko abbr[title] {
+  cursor: help;
+  border-bottom: 1px dotted #e5e5e5;
+}
+#main-wrapper main .kiko blockquote p:last-child {
+  margin-bottom: 0;
+}
+#main-wrapper main .kiko blockquote {
+  padding: 0 0 0 25.2px;
+  margin: 0 36px 18px 0;
+  color: #868e96;
+  border-left: 5.3999999999999995px solid #dee2e6;
+}
+#main-wrapper main .kiko a.footnote:hover,
+#main-wrapper main .kiko .post p a.footnote:hover,
+#main-wrapper main .kiko .post ol a.footnote:hover,
+#main-wrapper main .kiko .post ul a.footnote:hover {
+  background: #f1f3f5;
+}
+#main-wrapper main .kiko a.footnote,
+#main-wrapper main .kiko .post p a.footnote,
+#main-wrapper main .kiko .post ol a.footnote,
+#main-wrapper main .kiko .post ul a.footnote {
+  margin: 0 3px;
+  padding: 2px 6px 2px;
+  font-size: 14px;
+  text-align: center;
+  -webkit-text-stroke: 0.25px;
+  border: 1px solid #f1f3f5;
+  border-radius: 2px;
+  -webkit-transition: 0.2s ease-out all;
+  text-decoration: none;
+}
+#main-wrapper main .kiko .footnotes {
+  margin: 72px 0;
+  padding: 36px 1em;
+  border-top: 1px solid #f1f3f5;
+  font-size: 14px;
+}
+#main-wrapper main .kiko code,
+#main-wrapper main .kiko pre {
+  font-family: Menlo, 'Ubuntu Mono', Monaco, 'Spoqa Han Sans', monospace;
+}
+#main-wrapper main .kiko code {
+  padding: .25em .5em;
+  font-size: 85%;
+  color: #364fc7;
+  background-color: #f1f3f5;
+  border-radius: 3px;
+}
+#main-wrapper main .kiko pre {
+  display: block;
+  margin-top: 0;
+  margin-bottom: 18px;
+  padding: 9px;
+  font-size: 14.4px;
+  line-height: 1.4;
+  white-space: pre;
+  overflow: auto;
+  background-color: #f1f3f5;
+}
+#main-wrapper main .kiko pre code {
+  padding: 0;
+  font-size: 100%;
+  color: inherit;
+  background-color: transparent;
+}
+#main-wrapper main .kiko .highlight {
+  margin-bottom: 18px;
+  border-radius: 4px;
+}
+#main-wrapper main .kiko .highlight pre {
+  margin-bottom: 0;
+}
+#main-wrapper main .kiko .gist .gist-file {
+  font-family: Menlo, 'Ubuntu Mono', Monaco, 'Spoqa Han Sans', monospace;
+}
+#main-wrapper main .kiko .gist .markdown-body {
+  padding: 15px;
+}
+#main-wrapper main .kiko .gist pre {
+  padding: 0;
+  background-color: transparent;
+}
+#main-wrapper main .kiko .gist .gist-file .gist-data {
+  font-size: 14.4px !important;
+  line-height: 1.4;
+}
+#main-wrapper main .kiko .gist code {
+  padding: 0;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+#main-wrapper main .kiko img {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 18px;
+  border-radius: 5px;
+}
+#main-wrapper main .kiko table {
+  margin-bottom: 18px;
+  width: 100%;
+  border: 1px solid #e9ecef;
+  border-collapse: collapse;
+}
+#main-wrapper main .kiko td,
+#main-wrapper main .kiko th {
+  padding: 4.5px 9px;
+  border: 1px solid #e9ecef;
+}
+#main-wrapper main .kiko tbody tr:nth-child(odd) td,
+#main-wrapper main .kiko tbody tr:nth-child(odd) th {
+  background-color: #f1f3f5;
+}
+#main-wrapper main .kiko .center-image {
+  margin: 0 auto;
+  display: block;
+}
+#main-wrapper main .kiko .center {
+  text-align: center;
+}
+#main-wrapper main .kiko .right {
+  text-align: right;
+}
+#main-wrapper main .kiko .highlight {
+  background: #f8f9fa;
+}
+#main-wrapper main .kiko .highlight .c {
+  color: #999988;
+  font-style: italic;
+}
+#main-wrapper main .kiko .highlight .err {
+  color: #a61717;
+  background-color: #e3d2d2;
+}
+#main-wrapper main .kiko .highlight .k {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .o {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .cm {
+  color: #999988;
+  font-style: italic;
+}
+#main-wrapper main .kiko .highlight .cp {
+  color: #999999;
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .c1 {
+  color: #999988;
+  font-style: italic;
+}
+#main-wrapper main .kiko .highlight .cs {
+  color: #999999;
+  font-weight: bold;
+  font-style: italic;
+}
+#main-wrapper main .kiko .highlight .gd {
+  color: #000000;
+  background-color: #ffdddd;
+}
+#main-wrapper main .kiko .highlight .gd .x {
+  color: #000000;
+  background-color: #ffaaaa;
+}
+#main-wrapper main .kiko .highlight .ge {
+  font-style: italic;
+}
+#main-wrapper main .kiko .highlight .gr {
+  color: #aa0000;
+}
+#main-wrapper main .kiko .highlight .gh {
+  color: #999999;
+}
+#main-wrapper main .kiko .highlight .gi {
+  color: #000000;
+  background-color: #ddffdd;
+}
+#main-wrapper main .kiko .highlight .gi .x {
+  color: #000000;
+  background-color: #aaffaa;
+}
+#main-wrapper main .kiko .highlight .go {
+  color: #888888;
+}
+#main-wrapper main .kiko .highlight .gp {
+  color: #555555;
+}
+#main-wrapper main .kiko .highlight .gs {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .gu {
+  color: #aaaaaa;
+}
+#main-wrapper main .kiko .highlight .gt {
+  color: #aa0000;
+}
+#main-wrapper main .kiko .highlight .kc {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .kd {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .kp {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .kr {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .kt {
+  color: #445588;
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .m {
+  color: #009999;
+}
+#main-wrapper main .kiko .highlight .s {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .na {
+  color: #008080;
+}
+#main-wrapper main .kiko .highlight .nb {
+  color: #0086B3;
+}
+#main-wrapper main .kiko .highlight .nc {
+  color: #445588;
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .no {
+  color: #008080;
+}
+#main-wrapper main .kiko .highlight .ni {
+  color: #800080;
+}
+#main-wrapper main .kiko .highlight .ne {
+  color: #990000;
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .nf {
+  color: #990000;
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .nn {
+  color: #555555;
+}
+#main-wrapper main .kiko .highlight .nt {
+  color: #000080;
+}
+#main-wrapper main .kiko .highlight .nv {
+  color: #008080;
+}
+#main-wrapper main .kiko .highlight .ow {
+  font-weight: bold;
+}
+#main-wrapper main .kiko .highlight .w {
+  color: #bbbbbb;
+}
+#main-wrapper main .kiko .highlight .mf {
+  color: #009999;
+}
+#main-wrapper main .kiko .highlight .mh {
+  color: #009999;
+}
+#main-wrapper main .kiko .highlight .mi {
+  color: #009999;
+}
+#main-wrapper main .kiko .highlight .mo {
+  color: #009999;
+}
+#main-wrapper main .kiko .highlight .sb {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .sc {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .sd {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .s2 {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .se {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .sh {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .si {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .sx {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .sr {
+  color: #009926;
+}
+#main-wrapper main .kiko .highlight .s1 {
+  color: #d14;
+}
+#main-wrapper main .kiko .highlight .ss {
+  color: #990073;
+}
+#main-wrapper main .kiko .highlight .bp {
+  color: #999999;
+}
+#main-wrapper main .kiko .highlight .vc {
+  color: #008080;
+}
+#main-wrapper main .kiko .highlight .vg {
+  color: #008080;
+}
+#main-wrapper main .kiko .highlight .vi {
+  color: #008080;
+}
+#main-wrapper main .kiko .highlight .il {
+  color: #009999;
+}
+#main-wrapper main .kiko .header-title a:hover,
+#main-wrapper main .kiko .header-title a:focus {
+  text-decoration: none;
+}
+#main-wrapper main .kiko .header-title a {
+  color: #343a40;
+}
+#main-wrapper main .kiko .header-title span {
+  color: #adb5bd;
+}
+#main-wrapper main .kiko .header-title {
+  margin: 0.3em 0;
+  font-size: 2.25em;
+  line-height: 1.2em;
+  font-weight: 600;
+}
+#main-wrapper main .kiko .header-nav a:hover,
+#main-wrapper main .kiko .header-nav a:focus {
+  color: #495057;
+  text-decoration: none;
+}
+#main-wrapper main .kiko .header-nav a {
+  color: #495057;
+  text-transform: lowercase;
+  -webkit-transition: all .2s ease;
+  -moz-transition: all .2s ease;
+  transition: all .2s ease;
+  margin-right: 5.3999999999999995px;
+}
+#main-wrapper main .kiko .header {
+  padding: 2%;
+  margin-bottom: 1.5em;
+}
+#main-wrapper main .kiko .header-small a:hover,
+#main-wrapper main .kiko .header-small a:focus {
+  text-decoration: none;
+}
+#main-wrapper main .kiko .header-small a {
+  color: #343a40;
+}
+#main-wrapper main .kiko .header-small {
+  text-align: left;
+  margin-bottom: 13.5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+#main-wrapper main .kiko .page-title {
+  margin-top: 0;
+  margin-bottom: 36px;
+  font-size: 2.25em;
+  line-height: 1.2em;
+  font-weight: 600;
+}
+#main-wrapper main .kiko .post-title {
+  margin-top: 0px;
+  margin-bottom: 5.3999999999999995px;
+  font-size: 2.25em;
+  line-height: 1.2em;
+  font-weight: 600;
+}
+#main-wrapper main .kiko .post-date {
+  margin-bottom: 9px;
+  color: #343a40;
+  font-size: 13.5px;
+  text-transform: uppercase;
+}
+#main-wrapper main .kiko .post-tag ul li:before {
+  content: "";
+}
+#main-wrapper main .kiko .post-tag ul li a span {
+  float: left;
+  padding: .5px 5px;
+}
+#main-wrapper main .kiko .post-tag ul li a {
+  display: inline-block;
+  margin: 4px;
+  margin-left: 0px;
+  color: #ffffff;
+  background-color: #868e96;
+  text-decoration: none;
+  border-radius: 3px;
+}
+#main-wrapper main .kiko .post-tag ul li a:hover {
+  background-color: #495057;
+}
+#main-wrapper main .kiko .post-tag ul li a:visited {
+  background-color: #adb5bd;
+}
+#main-wrapper main .kiko .post-tag ul li a:visited:hover {
+  background-color: #495057;
+}
+#main-wrapper main .kiko .post-tag ul li {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 300;
+  display: inline;
+  list-style-type: none;
+  text-transform: lowercase;
+}
+#main-wrapper main .kiko .post-tag {
+  margin-bottom: 27px;
+}
+#main-wrapper main .kiko .post-disqus {
+  margin-top: 72px;
+}
+#main-wrapper main .kiko .list-post:hover {
+  background-color: #f1f3f5;
+  border-color: transparent;
+  border-radius: 10px;
+}
+#main-wrapper main .kiko .list-post a:hover,
+#main-wrapper main .kiko .list-post a:focus {
+  text-decoration: none;
+}
+#main-wrapper main .kiko .list-post a {
+  color: #343a40;
+}
+#main-wrapper main .kiko .list-post-title {
+  margin-bottom: 5.3999999999999995px;
+  font-size : 32.4px;
+  font-weight: 600;
+}
+#main-wrapper main .kiko .list-post-date {
+  color: #868e96;
+  font-size: 14.4px;
+  text-transform: uppercase;
+}
+#main-wrapper main .kiko .list-post-desc {
+  color: #343a40;
+  margin-bottom: 4.5px;
+  font-size :18px;
+}
+#main-wrapper main .kiko .list-post {
+  padding: 4% 2%;
+}
+#main-wrapper main .kiko .list-pagination-previous a:hover,
+#main-wrapper main .kiko .list-pagination-previous a:focus {
+  color: #495057;
+  text-decoration: none;
+}
+#main-wrapper main .kiko .list-pagination-previous a {
+  color: #868e96;
+}
+#main-wrapper main .kiko .list-pagination-previous {
+  float: left;
+  padding-left: 2%;
+}
+#main-wrapper main .kiko .list-pagination-next a:hover {
+  color: #495057;
+  text-decoration: none;
+}
+#main-wrapper main .kiko .list-pagination-next a {
+  color: #868e96;
+}
+#main-wrapper main .kiko .list-pagination-next {
+  float: right;
+  padding-right: 2%;
+}
+#main-wrapper main .kiko .list-pagination {
+  margin-top: 72px;
+  padding-top: 36px;
+  padding-bottom: 36px;
+}
