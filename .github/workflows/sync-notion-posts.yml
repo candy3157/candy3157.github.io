@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -29,12 +30,26 @@ jobs:
           NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
 
       - name: Commit and push changes
+        id: publish
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add _posts
-            git add -A assets/images/posts || true
-            git commit -m "Sync Notion posts"
-            git push
+          for dir in _posts assets/images/posts; do
+            if [[ -d "$dir" ]] || git ls-files --error-unmatch "$dir" >/dev/null 2>&1; then
+              git add -A -- "$dir"
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "No post or image changes to publish."
+            exit 0
           fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync Notion posts"
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Build and Deploy
+        if: steps.publish.outputs.pushed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages-deploy.yml --ref main
